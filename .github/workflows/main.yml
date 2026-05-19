@@ -70,8 +70,9 @@ jobs: # Define the jobs in the workflow
           fetch-depth: 0 # Fetch the entire history for all branches and tags
 
       - name: Run Trivy filesystem scan # Step to run a Trivy scan on the filesystem
-        uses: aquasecurity/trivy-action@0.28.0 # Use the Trivy action to perform a security scan
+        uses: aquasecurity/trivy-action@v0.0.16 # Use the Trivy action to perform a security scan
         with: # Additional options for the Trivy action
+          image-ref: . # Required input for the Trivy action
           scan-type: fs # Specify that the scan type is filesystem
           scan-ref: . # Specify the reference for the scan (current directory)
           format: json # Specify the output format for the scan results
