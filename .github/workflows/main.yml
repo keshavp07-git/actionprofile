@@ -59,3 +59,29 @@ jobs: # Define the jobs in the workflow
       - name: Run tests on other branches # Step to skip tests and code analysis on branches other than main
         if: github.ref != 'refs/heads/main' # Check if the current branch is not main
         run: echo "Skipping unit tests and code analysis" # Print a message indicating that tests and code analysis are being skipped
+
+  Security_Scan: #
+    runs-on: ubuntu-latest # Use the latest Ubuntu runner
+    needs: Build # This job depends on the successful completion of the Build job
+    steps: # Steps to execute in the Security_Scan job
+      - name: Code checkout # Step to check out the code from the repository
+        uses: actions/checkout@v4 # Use the checkout action to clone the repository
+        with: # Additional options for the checkout action
+          fetch-depth: 0 # Fetch the entire history for all branches and tags
+
+      - name: Run Trivy filesystem scan # Step to run a Trivy scan on the filesystem
+        uses: aquasecurity/trivy-action@0.28.0 # Use the Trivy action to perform a security scan
+        with: # Additional options for the Trivy action
+          scan-type: fs # Specify that the scan type is filesystem
+          scan-ref: . # Specify the reference for the scan (current directory)
+          format: json # Specify the output format for the scan results
+          exit-code: 0 # Set the exit code to 0 to prevent the job from failing if vulnerabilities are found
+          vuln-type: os,library # Specify the types of vulnerabilities to scan for (OS and library vulnerabilities)
+          output: trivy-results.json # Specify the output file for the scan results
+
+      - name: Upload Trivy scan results as artifact # Step to upload the Trivy scan results as an artifact
+        uses: actions/upload-artifact@v4 # Use the upload artifact action to upload the Trivy scan results
+        with: # Additional options for the upload artifact action
+          name: trivy-scan-results # Name of the artifact for the Trivy scan results
+          path: trivy-results.json # Path to the Trivy scan results file generated in the previous step
+ 
